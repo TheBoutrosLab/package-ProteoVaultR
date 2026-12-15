@@ -17,9 +17,9 @@ matrix_precursor_abundance(
 
 \item{source_id}{Optional source identifier from \code{vault_info(vault)$sources}.}
 
-\item{method}{Quantification method. \code{NULL} selects \code{matrix} when present,
-otherwise the sole available method (such as \code{ProteinQuantifier}). Specify
-a method when several non-matrix methods are available.}
+\item{method}{Quantification method. \code{NULL} selects the published matrix
+method (\code{matrix} for DIA-NN or \code{OpenSWATH} for OpenSWATH) when available,
+otherwise the sole available method. Specify a method when ambiguous.}
 
 \item{samples}{Optional character vector selecting and ordering sample names.}
 
@@ -33,7 +33,9 @@ the default; \code{"sum"}, \code{"mean"}, and \code{"error"} are also available.
 A numeric precursor-by-sample matrix, collected into R memory.
 }
 \description{
-Row names are internal precursor IDs. This function does not collapse
+Row names are internal precursor IDs. OpenSWATH uses
+\verb{<precursor_id>|<fraction_id>} to keep each fraction in its own row. Duplicate
+handling then applies within each fraction. This function does not collapse
 modifications or charge states into peptide quantities. TMT can have several
 scan or feature observations for one precursor and channel. TMT defaults to
 selecting the observation with the largest sum of reporter intensities in

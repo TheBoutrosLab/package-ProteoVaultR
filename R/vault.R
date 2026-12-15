@@ -226,12 +226,12 @@ vault_schema <- function() {
         peptide_quant_readable = c("feature_id", "channel_id", "source_id", "method", "quantity"),
         precursor_quant = c(
             "quant_id", "precursor_id", "channel_id", "source_id", "method_id",
-            "quantity", "source_element_id", "source_map_id", "rt_seconds",
+            "quantity", "source_element_id", "source_map_id", "fraction_id", "rt_seconds",
             "spectrum_id"
         ),
         precursor_quant_readable = c(
             "quant_id", "precursor_id", "channel_id", "source_id", "method",
-            "quantity", "rt_seconds"
+            "quantity", "fraction_id", "rt_seconds"
         ),
         quant_methods = c("method_id", "name"),
         source_quant_methods = c("source_id", "level", "method_id"),
@@ -250,7 +250,7 @@ vault_schema <- function() {
         precursor_quant_long = c(
             "sample_name", "precursor_id", "modified_sequence", "notation", "charge",
             "method", "quantity", "q_value", "pep", "source_id", "quant_id",
-            "source_element_id", "source_map_id", "rt_seconds", "spectrum_id"
+            "source_element_id", "source_map_id", "fraction_id", "rt_seconds", "spectrum_id"
         ),
         peptide_quant_long = c("sample_name", "feature_id", "peptide", "source_peptide",
             "source_protein", "reported_n_proteins", "charge", "fraction", "method",
@@ -300,7 +300,7 @@ check_schema <- function(connection) {
     if (!identical(unname(metadata["format"]), "ProteoVault")) {
         stop("Database is not identified as ProteoVault", call. = FALSE)
     }
-    if (!identical(unname(metadata["schema_version"]), "1.1.0")) {
+    if (!identical(unname(metadata["schema_version"]), "1.2.0")) {
         stop("Unsupported ProteoVault schema version: ", metadata["schema_version"], call. = FALSE)
     }
     metadata

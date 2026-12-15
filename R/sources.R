@@ -7,9 +7,9 @@
 #' @inheritParams close_vault
 #' @param level `protein_group`, `precursor`, or `peptide`.
 #' @param source_id Optional source identifier from `vault_info(vault)$sources`.
-#' @param method Quantification method. `NULL` selects `matrix` when present,
-#'   otherwise the sole available method (such as `ProteinQuantifier`). Specify
-#'   a method when several non-matrix methods are available.
+#' @param method Quantification method. `NULL` selects the published matrix
+#'   method (`matrix` for DIA-NN or `OpenSWATH` for OpenSWATH) when available,
+#'   otherwise the sole available method. Specify a method when ambiguous.
 #' @return One source identifier.
 #' @export
 resolve_quant_source <- function(vault, level, source_id = NULL, method = NULL) {
@@ -56,8 +56,14 @@ resolve_quant_method <- function(vault, level, method = NULL) {
         paste("SELECT DISTINCT m.name FROM source_quant_methods q",
             "JOIN quant_methods m USING(method_id) WHERE q.level = ?"),
         params = list(level))$name
-    if ("matrix" %in% available) return("matrix")
+    matrix_methods <- intersect(c("matrix", "OpenSWATH"), available)
+    if (length(matrix_methods) == 1L) return(matrix_methods[[1L]])
     if (length(available) == 1L) return(available[[1L]])
     stop("Select a quantification method for ", level, "; available: ",
         paste(available, collapse = ", "), call. = FALSE)
+}
+
+is_openswath_source <- function(vault, source_id) {
+    formats <- vault$sources$format[vault$sources$source_id == source_id]
+    any(startsWith(formats, "openswath_"))
 }
