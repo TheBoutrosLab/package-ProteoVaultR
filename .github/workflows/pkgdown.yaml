@@ -22,7 +22,6 @@ jobs:
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
-      PROTEOVAULTR_DEMO_DIR: ${{ github.workspace }}/vignettes/demo-data
 
     steps:
       - uses: actions/checkout@v6
@@ -77,6 +76,14 @@ jobs:
         run: |
           if (!requireNamespace("pak", quietly = TRUE)) install.packages("pak")
           pak::pkg_install(c("local::.", "pkgdown"), dependencies = TRUE, ask = FALSE)
+
+      - name: Prepare a schema 1.2.0 copy of the DIA demo
+        env:
+          PROTEOVAULTR_DEMO_DIR: ${{ runner.temp }}/proteovaultr-demo
+        run: |
+          Rscript .github/scripts/prepare-demo-schema.R \
+            vignettes/demo-data/hepg2_ifna-dia.proteovault.duckdb "$PROTEOVAULTR_DEMO_DIR"
+          printf 'PROTEOVAULTR_DEMO_DIR=%s\n' "$PROTEOVAULTR_DEMO_DIR" >> "$GITHUB_ENV"
 
       - name: Build site with executed demo analyses
         shell: Rscript {0}

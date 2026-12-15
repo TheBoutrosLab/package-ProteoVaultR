@@ -22,9 +22,9 @@ as_summarized_experiment(
 
 \item{level}{\code{"protein_group"}, \code{"precursor"}, or \code{"peptide"}.}
 
-\item{method}{Quantification method. \code{NULL} selects \code{matrix} when present,
-otherwise the sole available method (such as \code{ProteinQuantifier}). Specify
-a method when several non-matrix methods are available.}
+\item{method}{Quantification method. \code{NULL} selects the published matrix
+method (\code{matrix} for DIA-NN or \code{OpenSWATH} for OpenSWATH) when available,
+otherwise the sole available method. Specify a method when ambiguous.}
 
 \item{source_id}{Optional source identifier from \code{vault_info(vault)$sources}.}
 
@@ -43,13 +43,13 @@ UniProt mapping source when specified.}
 
 \item{mapping_source_id}{Optional UniProt mapping source identifier.}
 
-\item{protein_source_id}{Optional ProteinQuantifier protein source used to
-annotate native DDA peptide rows. Required when several such sources exist.
-It does not select the peptide quantity source; use \code{source_id} for that.}
-
 \item{peptide_aggregation}{Required when deriving DIA peptides from
 precursors: \code{"sum"}, \code{"max"}, or \code{"mean"}. Native DDA peptide rows do not
 use this option.}
+
+\item{protein_source_id}{Optional ProteinQuantifier protein source used to
+annotate native DDA peptide rows. Required when several such sources exist.
+It does not select the peptide quantity source; use \code{source_id} for that.}
 }
 \value{
 A \link[SummarizedExperiment:SummarizedExperiment]{SummarizedExperiment::SummarizedExperiment} with a \code{quantity}
@@ -59,6 +59,8 @@ assay, feature annotations in rowData, and sample metadata in colData.
 Protein-group and precursor measurements are stored in the vault. DDA
 ProteinQuantifier peptide rows are exported directly; DIA peptide quantities
 are derived by aggregating precursors with the same stripped sequence.
+OpenSWATH precursor and derived peptide rows retain their fractions in
+\code{rowData()$fraction_id}. Derived peptide quantities aggregate within each fraction.
 Native peptide protein labels match ProteinQuantifier groups by their set of
 slash-separated accessions, independent of order. Rows without a unique
 group match retain missing protein annotations and trigger a count warning.

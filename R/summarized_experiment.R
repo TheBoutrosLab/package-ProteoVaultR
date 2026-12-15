@@ -3,6 +3,8 @@
 #' Protein-group and precursor measurements are stored in the vault. DDA
 #' ProteinQuantifier peptide rows are exported directly; DIA peptide quantities
 #' are derived by aggregating precursors with the same stripped sequence.
+#' OpenSWATH precursor and derived peptide rows retain their fractions in
+#' `rowData()$fraction_id`. Derived peptide quantities aggregate within each fraction.
 #' Native peptide protein labels match ProteinQuantifier groups by their set of
 #' slash-separated accessions, independent of order. Rows without a unique
 #' group match retain missing protein annotations and trigger a count warning.
@@ -107,12 +109,24 @@ as_summarized_experiment <- function(
     } else {
         precursor_assay <- matrix_precursor_abundance(vault, source_id, method,
             samples, duplicates)
-        precursors <- precursor_export_data(vault, rownames(precursor_assay))
+        ids <- rownames(precursor_assay)
+        fraction_id <- NULL
+        if (is_openswath_source(vault, source_id)) {
+            separator <- regexpr("|", ids, fixed = TRUE)
+            fraction_id <- substring(ids, separator + 1L)
+            ids <- substring(ids, 1L, separator - 1L)
+        }
+        precursors <- precursor_export_data(vault, ids)
+        precursors$fraction_id <- fraction_id
         if (level == "precursor") {
             assay <- precursor_assay
             features <- precursors
         } else {
-            groups <- split(seq_len(nrow(precursors)), precursors$peptide_id)
+            peptide_rows <- precursors$peptide_id
+            if (!is.null(fraction_id) && length(peptide_rows)) {
+                peptide_rows <- paste0(peptide_rows, "|", fraction_id)
+            }
+            groups <- split(seq_len(nrow(precursors)), peptide_rows)
             assay <- matrix(NA_real_, nrow = length(groups),
                 ncol = ncol(precursor_assay),
                 dimnames = list(names(groups), colnames(precursor_assay)))
@@ -121,15 +135,11 @@ as_summarized_experiment <- function(
                 assay[index, ] <- apply(precursor_assay[groups[[index]], , drop = FALSE],
                     2L, aggregate_duplicate_quantities, duplicates = choice)
             }
-            features <- data.frame(
-                peptide_id = rownames(assay),
-                sequence = vapply(groups, function(indices) {
-                    precursors$sequence[indices[[1L]]]
-                }, character(1)),
-                stringsAsFactors = FALSE
-            )
+            first_rows <- vapply(groups, function(indices) indices[[1L]], integer(1))
+            features <- precursors[first_rows, c("peptide_id", "sequence"), drop = FALSE]
+            features$fraction_id <- fraction_id[first_rows]
             features$precursor_ids <- I(lapply(groups, function(indices) {
-                precursors$precursor_id[indices]
+                unique(precursors$precursor_id[indices])
             }))
         }
         features <- add_precursor_group_annotations(vault, features, level,

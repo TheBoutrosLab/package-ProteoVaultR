@@ -119,7 +119,9 @@ matrix_protein_abundance <- function(
 
 #' Create a charged-peptidoform abundance matrix
 #'
-#' Row names are internal precursor IDs. This function does not collapse
+#' Row names are internal precursor IDs. OpenSWATH uses
+#' `<precursor_id>|<fraction_id>` to keep each fraction in its own row. Duplicate
+#' handling then applies within each fraction. This function does not collapse
 #' modifications or charge states into peptide quantities. TMT can have several
 #' scan or feature observations for one precursor and channel. TMT defaults to
 #' selecting the observation with the largest sum of reporter intensities in
@@ -157,13 +159,18 @@ matrix_precursor_abundance <- function(
         }
         if (duplicates == "sum") validate_tmt_intensity_scale(vault, source_id, method)
     }
+    source_id <- resolve_quant_source(vault, "precursor", source_id, method)
+    query <- precursor_quant_query(vault, source_id, method)
+    feature <- "precursor_id"
+    if (is_openswath_source(vault, source_id)) {
+        query <- query %>%
+            dplyr::mutate(precursor_fraction = paste0(as.character(.data$precursor_id), "|",
+                .data$fraction_id))
+        feature <- "precursor_fraction"
+    }
     matrix_quant(
-        query = tbl_precursor_quant(
-            vault = vault,
-            source_id = source_id,
-            method = method
-        ),
-        feature = "precursor_id",
+        query = query,
+        feature = feature,
         samples = samples,
         duplicates = duplicates
     )

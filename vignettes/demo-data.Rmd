@@ -120,11 +120,22 @@ If a download is interrupted, rerun it and let it finish before opening the file
 
 ## 4. Open a downloaded database
 
-For example, open the HepG2 DIA database and inspect its contents:
+The published demo files use schema 1.1.0. Prepare a schema 1.2.0 copy from a
+checkout of the ProteoVaultR repository. Adjust the input path for your download.
+
+```sh
+Rscript .github/scripts/prepare-demo-schema.R \
+  demo-data/hepg2_ifna-dia.proteovault.duckdb demo-data-current
+```
+
+Set the demo directory in R, then open the HepG2 DIA database and inspect its
+contents. The other guides use the same directory.
 
 ```{r open-demo, eval=FALSE}
 library(ProteoVaultR)
 
+Sys.setenv(PROTEOVAULTR_DEMO_DIR = normalizePath("demo-data-current"))
+data_dir <- Sys.getenv("PROTEOVAULTR_DEMO_DIR")
 vault <- open_vault(
     path = file.path(data_dir, files[["dia"]])
 )

@@ -253,8 +253,9 @@ tbl_protein_quant <- function(vault, source_id = NULL, method = NULL) {
 #'
 #' Precursors are charged modified peptide forms. This function does not combine
 #' charge states, modifications, or repeated TMT observations. `quant_id` and
-#' source element/map IDs retain individual TMT scans or features. `rt_seconds`
-#' is the TMT centroid RT or DIA-NN report RT; matrix rows have no RT. A
+#' source element/map IDs retain individual TMT scans or features. For OpenSWATH,
+#' `fraction_id` identifies the measured fraction. `rt_seconds` is the TMT
+#' centroid RT or the DIA report RT. Matrix rows have no RT. A
 #' `spectrum_id` is present only for scan measurements matched to accepted PSMs.
 #' Report confidence is returned where supplied.
 #'
@@ -269,6 +270,10 @@ tbl_precursor_quant <- function(vault, source_id = NULL, method = NULL) {
         source_id = source_id,
         method = method
     )
+    precursor_quant_query(vault, source_id, method)
+}
+
+precursor_quant_query <- function(vault, source_id, method) {
     tbl_vault(vault = vault, name = "precursor_quant_long") %>%
         dplyr::filter(.data$source_id == .env$source_id, .data$method == .env$method)
 }

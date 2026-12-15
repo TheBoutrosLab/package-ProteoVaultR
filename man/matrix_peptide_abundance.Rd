@@ -17,9 +17,9 @@ matrix_peptide_abundance(
 
 \item{source_id}{Optional source identifier from \code{vault_info(vault)$sources}.}
 
-\item{method}{Quantification method. \code{NULL} selects \code{matrix} when present,
-otherwise the sole available method (such as \code{ProteinQuantifier}). Specify
-a method when several non-matrix methods are available.}
+\item{method}{Quantification method. \code{NULL} selects the published matrix
+method (\code{matrix} for DIA-NN or \code{OpenSWATH} for OpenSWATH) when available,
+otherwise the sole available method. Specify a method when ambiguous.}
 
 \item{samples}{Optional character vector selecting and ordering sample names.}
 
