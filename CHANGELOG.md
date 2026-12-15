@@ -7,12 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-15
+
 ### Added
 
 - Read ProteoVault schema 1.2.0 and preserve separate OpenSWATH fractions in precursor matrices and exports (2026-12-15).
 
 - Add a pkgdown site with ten executed-data guides, grouped function reference, and a README table of contents (2026-11-23).
+
 - Add a pkgdown workflow with a checksum-verified HepG2 DIA cache, S3 fallback downloads, and publication from `docs/site/` (2026-11-23).
+
 - Add `theme_boutroslab()` and native DDA peptide quantity-distribution plots (2026-11-23).
 
 ### Fixed
@@ -71,4 +75,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [0.1.0]: https://github.com/TheBoutrosLab/package-ProteoVaultR/releases/tag/v0.1.0
 [0.2.0]: https://github.com/TheBoutrosLab/package-ProteoVaultR/compare/v0.1.0...v0.2.0
-[unreleased]: https://github.com/TheBoutrosLab/package-ProteoVaultR/compare/v0.2.0...HEAD
+[0.2.1]: https://github.com/TheBoutrosLab/package-ProteoVaultR/compare/v0.2.0...v0.2.1
+[unreleased]: https://github.com/TheBoutrosLab/package-ProteoVaultR/compare/v0.2.1...HEAD
